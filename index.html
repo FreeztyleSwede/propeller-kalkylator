@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propeller Stigning & Hastighet</title>
+<style>
+  :root {
+    --bg: #03317E;              /* mörkblå som i tryggkopia-ikonen */
+    --card: #ffffff;
+    --accent: #0057b8;
+    --accent-hover: #004494;
+    --yellow: #ffcc00;
+    --yellow-dark: #e6b800;
+    --text: #1a2332;
+    --muted: #5a6a7a;
+    --border: #dce4ee;
+    --success: #00875a;
+    --input-bg: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #03317E 0%, #021f52 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 520px;
+    padding: 32px 28px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    font-weight: 650;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 28px;
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input {
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 1.05rem;
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  button {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+    border-bottom: 4px solid var(--yellow);
+  }
+  button:hover { 
+    background: var(--accent-hover); 
+    border-bottom-color: var(--yellow-dark);
+  }
+  .results {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    display: block; /* alltid synlig */
+  }
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .result-label {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .result-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .result-value.speed { color: var(--success); }
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 14px;
+    line-height: 1.4;
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .card { padding: 22px 18px; border-radius: 14px; }
+    .row { flex-direction: column; gap: 12px; }
+    h1 { font-size: 1.3rem; }
+    input, button { font-size: 1.1rem; padding: 13px 12px; }
+    .result-value { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="display:flex; align-items:center; gap:14px; margin-bottom:8px;">
+    <img src="propeller-transparent.png" alt="Propeller ikon" style="width:56px; height:56px; border-radius:12px; box-shadow:0 2px 8px rgba(0,87,184,0.15);">
+    <div>
+      <h1 style="margin-bottom:2px;">Propellerkalkylator</h1>
+      <p class="subtitle" style="margin-bottom:0;">Stigning och förväntad hastighet</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="diameter">Diameter (tum)</label>
+      <input type="number" id="diameter" value="11" step="0.1" min="1">
+    </div>
+    <div class="field">
+      <label for="angle">Vinkel (°)</label>
+      <div style="position:relative;">
+      <input type="number" id="angle" value="22" step="0.1" min="1" max="89" style="padding-right:28px;">
+      <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#5a6a7a; font-weight:600;">°</span>
+    </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="station">Mätpunkt (% av radien)</label>
+      <input type="number" id="station" value="75" step="1" min="50" max="100">
+    </div>
+    <div class="field">
+      <label for="rpm">Varvtal (RPM)</label>
+      <input type="number" id="rpm" value="12000" step="100" min="100">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="slip">Slip (%)</label>
+      <input type="number" id="slip" value="20" step="1" min="0" max="60">
+    </div>
+    <div class="field" style="opacity:0.4; pointer-events:none;">
+      <label>&nbsp;</label>
+      <input type="text" value=" " disabled style="background:transparent; border:none;">
+    </div>
+  </div>
+
+  <button onclick="calculate()" style="touch-action:manipulation;">Beräkna</button>
+
+  <div class="results" id="results">
+    <div class="result-item">
+      <span class="result-label">Stigning</span>
+      <span class="result-value" id="pitch">—</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Teoretisk hastighet 🚀</span>
+      <span class="result-value speed" id="theo">—</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Med slip ✈️</span>
+      <span class="result-value speed" id="eff">—</span>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <p style="margin-top:20px; text-align:center; font-size:0.85rem;">
+    <a href="Instruktion - Mätning av stigning.txt" style="color:var(--accent); text-decoration:none; font-weight:600;" target="_blank">
+      📄 Instruktion för mätning av stigning
+    </a>
+  </p>
+</div>
+
+<script>
+function calculate() {
+  const D = parseFloat(document.getElementById('diameter').value);
+  const angle = parseFloat(document.getElementById('angle').value);
+  const stationPct = parseFloat(document.getElementById('station').value) / 100;
+  const rpm = parseFloat(document.getElementById('rpm').value);
+  const slip = parseFloat(document.getElementById('slip').value) / 100;
+
+  if (!D || !angle || !rpm) return;
+
+  const R = (D / 2) * stationPct;
+  const tan = Math.tan(angle * Math.PI / 180);
+  const pitch = 2 * Math.PI * R * tan;
+
+  // Speed: inches/min → km/h
+  // pitch (in) * rpm * 0.0254 m/in * 60 min/h / 1000 m/km
+  const factor = 0.001524; // 0.0254 * 60 / 1000
+  const theoKmh = pitch * rpm * factor;
+  const effKmh = theoKmh * (1 - slip);
+
+  document.getElementById('pitch').textContent = pitch.toFixed(1) + ' tum';
+  document.getElementById('theo').textContent = theoKmh.toFixed(0) + ' km/h';
+  document.getElementById('eff').textContent = effKmh.toFixed(0) + ' km/h';
+  document.getElementById('note').textContent = 
+    `Mätpunkt: ${(stationPct*100).toFixed(0)} % · Radie ${R.toFixed(2)} tum · tan(${angle}°) ≈ ${tan.toFixed(4)}`;
+
+  document.getElementById('results').classList.add('show');
+}
+
+// Calculate on load with defaults
+calculate();
+</script>
+</body>
+</html>

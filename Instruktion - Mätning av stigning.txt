@@ -1,0 +1,73 @@
+INSTRUKTION – Mätning av propellers stigning med gradmätare
+============================================================
+
+Vad är stigning?
+----------------
+Stigningen är den teoretiska sträcka (i tum) som propellern skulle förflytta sig framåt på ett varv om luften vore fast. 
+Den anges normalt som diameter × stigning, t.ex. 11×10.
+
+Standardpunkten för mätning är 75 % av radien (från navcentrum ut mot bladspetsen). 
+Det är den konventionella referenspunkten eftersom stigningen ofta varierar längs bladet.
+
+Vad du behöver
+--------------
+- Gradmätare (analog eller digital) eller telefon med lutningsapp
+- Linjal eller skjutmått
+- Platt underlag (bord)
+- Penna för att markera
+
+Steg-för-steg
+-------------
+1. Mät diametern
+   Lägg propellern platt och mät från spets till spets. 
+   Exempel: 11 tum.
+
+2. Beräkna mätpunkten
+   - Radie = diameter ÷ 2
+   - 75 % av radien = radie × 0,75
+   Exempel: 11 tum → radie 5,5 tum → 75 % = 4,125 tum från navets centrum.
+
+3. Markera punkten
+   Mät ut avståndet från navets centrum längs bladet och markera med penna.
+   Gör det på båda bladen om möjligt.
+
+4. Mät vinkeln
+   - Lägg propellern plant på bordet (navet ska ligga plant).
+   - Placera gradmätaren vid den markerade punkten.
+   - Mät vinkeln mellan bladets plana trycksida (den sida som trycker luften) och bordets yta.
+   - Se till att gradmätaren ligger längs kordan (från framkant till bakkant).
+   - Läs av vinkeln i grader.
+
+5. Räkna ut stigningen
+   Använd formeln:
+
+   Stigning (tum) = 2 × π × R × tan(vinkel)
+
+   där R = radien vid mätpunkten (i tum).
+
+   Alternativt använd propellerkalkylatorn som följer med den här mappen.
+
+Tips för bättre noggrannhet
+---------------------------
+- Mät båda bladen. De bör ge ungefär samma resultat. Stora skillnader tyder på skevt blad.
+- Använd den plana trycksidan, inte den kupade baksidan.
+- Digital gradmätare eller telefonapp ger ofta bättre precision än analog.
+- Mät gärna vid ett par olika punkter (t.ex. 70 %, 75 % och 80 %) för att se om stigningen är konstant eller progressiv.
+- Se till att propellern ligger plant och att du inte vinklar gradmätaren fel.
+
+Exempel
+-------
+Diameter: 11 tum
+Mätpunkt: 75 % → R = 4,125 tum
+Uppmätt vinkel: 22°
+
+Stigning ≈ 2 × 3,1416 × 4,125 × tan(22°) ≈ 10,5 tum
+
+Resultatet blir alltså ungefär en 11×10,5-propeller.
+
+Om du använder den medföljande webappen
+----------------------------------------
+Öppna propeller-kalkylator.html, fyll i diameter, vinkel och mätpunkt (%) så räknas stigningen ut automatiskt. 
+Du kan även ange varvtal och slip för att få en uppskattning av hastighet.
+
+Lycka till med mätningen!
