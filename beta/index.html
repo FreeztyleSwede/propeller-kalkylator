@@ -155,7 +155,7 @@
   .byline { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:0.75rem; font-weight:600; flex-shrink:0; }
   .byline img { height:42px; width:auto; }
   .head-row { display:flex; align-items:center; gap:12px; margin-top:10px; }
-  .appicon { width:56px; height:56px; border-radius:12px; border:2px solid var(--yellow); box-shadow:0 2px 8px rgba(0,87,184,0.15); flex-shrink:0; }
+  .appicon { width:56px; height:56px; border-radius:12px; box-shadow:0 2px 8px rgba(0,87,184,0.15); flex-shrink:0; }
   .head-row .subtitle { margin:0; flex:1; }
   .themebtn { width:auto !important; margin:0 !important; padding:7px 12px !important; font-size:0.8rem !important; border-radius:999px !important; background:transparent !important; color:var(--accent) !important; border:1.5px solid var(--border) !important; flex-shrink:0; }
   .themebtn:hover { border-color:var(--accent) !important; }
@@ -170,6 +170,9 @@
   html.dark .modal-box { background:#10243f; color:var(--text); border:1px solid #1c3b60; }
   html.dark .modal { background:rgba(0,0,0,0.7); }
   html.dark .appicon { box-shadow:0 2px 10px rgba(0,0,0,0.5); }
+  .icon-dark { display:none; }
+  html.dark .icon-light { display:none; }
+  html.dark .icon-dark { display:block; }
 </style>
 </head>
 <body>
@@ -183,7 +186,7 @@
       </div>
     </div>
     <div class="head-row">
-      <img class="appicon" src="icon-192.png" alt="Propeller ikon">
+      <img class="appicon icon-light" src="propeller-transparent.png" alt="Propeller ikon"><img class="appicon icon-dark" src="icon-dark-192.png" alt="Propeller ikon">
       <p class="subtitle">Stigning och förväntad hastighet</p>
       <button type="button" class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Växla mörkt läge">🌙 Mörkt</button>
     </div>
