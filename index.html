@@ -155,7 +155,7 @@
       <input type="number" id="diameter" value="11" step="0.1" min="1">
     </div>
     <div class="field">
-      <label for="angle">Vinkel (°)</label>
+      <label for="angle">Stigningsvinkel (°)</label>
       <div style="position:relative;">
       <input type="number" id="angle" value="22" step="0.1" min="1" max="89" style="padding-right:28px;">
       <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:#5a6a7a; font-weight:600;">°</span>
@@ -179,9 +179,9 @@
       <label for="slip">Slip (%)</label>
       <input type="number" id="slip" value="20" step="1" min="0" max="60">
     </div>
-    <div class="field" style="opacity:0.4; pointer-events:none;">
-      <label>&nbsp;</label>
-      <input type="text" value=" " disabled style="background:transparent; border:none;">
+    <div class="field">
+      <label for="custompitch">Valfri stigning (tum)</label>
+      <input type="number" id="custompitch" placeholder="Tomt = uppmätt" step="0.1" min="0.1">
     </div>
   </div>
 
@@ -218,11 +218,15 @@ function calculate() {
   const rpm = parseFloat(document.getElementById('rpm').value);
   const slip = parseFloat(document.getElementById('slip').value) / 100;
 
-  if (!D || !angle || !rpm) return;
+  const custom = parseFloat(document.getElementById('custompitch').value);
+  const useCustom = custom > 0;
+
+  if (!rpm || (!useCustom && (!D || !angle))) return;
 
   const R = (D / 2) * stationPct;
   const tan = Math.tan(angle * Math.PI / 180);
-  const pitch = 2 * Math.PI * R * tan;
+  const measured = 2 * Math.PI * R * tan;
+  const pitch = useCustom ? custom : measured;
 
   // Speed: inches/min → km/h
   // pitch (in) * rpm * 0.0254 m/in * 60 min/h / 1000 m/km
@@ -230,17 +234,19 @@ function calculate() {
   const theoKmh = pitch * rpm * factor;
   const effKmh = theoKmh * (1 - slip);
 
-  document.getElementById('pitch').textContent = pitch.toFixed(1) + ' tum';
+  document.getElementById('pitch').textContent = pitch.toFixed(1) + ' tum' + (useCustom ? ' (valfri)' : '');
   document.getElementById('theo').textContent = theoKmh.toFixed(0) + ' km/h';
   document.getElementById('eff').textContent = effKmh.toFixed(0) + ' km/h';
-  document.getElementById('note').textContent = 
-    `Mätpunkt: ${(stationPct*100).toFixed(0)} % · Radie ${R.toFixed(2)} tum · tan(${angle}°) ≈ ${tan.toFixed(4)}`;
+  document.getElementById('note').textContent = useCustom
+    ? `Hastigheten är beräknad med valfri stigning ${custom} tum.` + (D && angle ? ` Uppmätt stigning: ${measured.toFixed(1)} tum.` : '')
+    : `Mätpunkt: ${(stationPct*100).toFixed(0)} % · Radie ${R.toFixed(2)} tum · tan(${angle}°) ≈ ${tan.toFixed(4)}`;
 
   document.getElementById('results').classList.add('show');
 }
 
 // Calculate on load with defaults
 calculate();
+document.querySelectorAll('input').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); }));
 </script>
 </body>
 </html>
