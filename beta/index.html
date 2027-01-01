@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Propeller">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#01224F">
+<title>BETA – Propeller Stigning & Hastighet</title>
+<style>
+  :root {
+    --bg: #03317E;              /* mörkblå som i tryggkopia-ikonen */
+    --card: #ffffff;
+    --accent: #0057b8;
+    --accent-hover: #004494;
+    --yellow: #ffcc00;
+    --yellow-dark: #e6b800;
+    --text: #1a2332;
+    --muted: #5a6a7a;
+    --border: #dce4ee;
+    --success: #00875a;
+    --input-bg: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #03317E 0%, #021f52 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 520px;
+    padding: 32px 28px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    font-weight: 650;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 28px;
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input {
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 1.05rem;
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  button {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+    border-bottom: 4px solid var(--yellow);
+  }
+  button:hover { 
+    background: var(--accent-hover); 
+    border-bottom-color: var(--yellow-dark);
+  }
+  .results {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    display: block; /* alltid synlig */
+  }
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .result-label {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .result-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .result-value.speed { color: var(--success); }
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 14px;
+    line-height: 1.4;
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .card { padding: 22px 18px; border-radius: 14px; }
+    .row { flex-direction: column; gap: 12px; }
+    h1 { font-size: 1.3rem; }
+    input, button { font-size: 1.1rem; padding: 13px 12px; }
+    .result-value { font-size: 1.4rem; }
+  }
+  .byline { margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:0.8rem; font-weight:600; }
+  .byline img { height:44px; width:auto; }
+  .linkbtn { background:none !important; border:none !important; width:auto; padding:6px !important; margin:0; color:var(--accent); font-weight:600; font-size:0.85rem; cursor:pointer; box-shadow:none; }
+  .linkbtn:hover { background:none; text-decoration:underline; }
+  .modal { position:fixed; inset:0; background:rgba(1,20,50,0.6); display:none; align-items:flex-start; justify-content:center; padding:16px; z-index:100; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .modal.open { display:flex; }
+  .modal-box { position:relative; background:#fff; color:var(--text); border-radius:16px; max-width:560px; width:100%; padding:24px 20px 20px; margin:auto 0; line-height:1.5; font-size:0.95rem; }
+  .modal-box h2 { font-size:1.2rem; margin:0 36px 10px 0; color:var(--accent); }
+  .modal-box h3 { font-size:1rem; margin:16px 0 6px; color:var(--text); }
+  .modal-box p, .modal-box li { margin:0 0 6px; }
+  .modal-box ul, .modal-box ol { padding-left:20px; margin:0; }
+  .modal-close { position:absolute; top:10px; right:10px; width:40px !important; height:40px; padding:0 !important; margin:0; border-bottom:none !important; border-radius:50%; background:var(--yellow); color:#03317E; border:none; font-size:1.1rem; font-weight:700; cursor:pointer; }
+  body.modal-open { overflow:hidden; }
+  .card { position:relative; }
+  @media (max-width: 560px) {
+    .byline { position:absolute; top:10px; right:14px; margin:0; font-size:0.7rem; }
+    .byline img { height:40px; }
+    .card > div:first-child { padding-top:38px; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="display:flex; align-items:center; gap:14px; margin-bottom:8px;">
+    <img src="propeller-transparent.png" alt="Propeller ikon" style="width:56px; height:56px; border-radius:12px; box-shadow:0 2px 8px rgba(0,87,184,0.15);">
+    <div>
+      <h1 style="margin-bottom:2px;">Propellerkalkylator</h1>
+      <p class="subtitle" style="margin-bottom:0;">Stigning och förväntad hastighet</p>
+    </div>
+    <div class="byline">
+      <span>By:</span>
+      <img src="freeztyleswede-logo.png" alt="FreeztyleSwede">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="diameter">Diameter (tum)</label>
+      <input type="number" id="diameter" value="11" step="0.1" min="1">
+    </div>
+    <div class="field">
+      <label for="angle">Stigningsvinkel (°)</label>
+      <input type="number" id="angle" value="22" step="0.1" min="1" max="89">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="station">Mätpunkt (% av radien)</label>
+      <input type="number" id="station" value="75" step="1" min="50" max="100">
+    </div>
+    <div class="field">
+      <label for="rpm">Varvtal (RPM)</label>
+      <input type="number" id="rpm" value="12000" step="100" min="100">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="slip">Slip (%)</label>
+      <input type="number" id="slip" value="20" step="1" min="0" max="60">
+    </div>
+    <div class="field">
+      <label for="custompitch">Valfri stigning (tum)</label>
+      <input type="number" id="custompitch" placeholder="Tomt = uppmätt" step="0.1" min="0.1">
+    </div>
+  </div>
+
+  <button onclick="calculate()" style="touch-action:manipulation;">Beräkna</button>
+
+  <div class="results" id="results">
+    <div class="result-item">
+      <span class="result-label">Stigning</span>
+      <span class="result-value" id="pitch">—</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Teoretisk hastighet 🚀</span>
+      <span class="result-value speed" id="theo">—</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Med slip ✈️</span>
+      <span class="result-value speed" id="eff">—</span>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <p style="margin-top:20px; text-align:center; font-size:0.85rem;">
+    <button type="button" class="linkbtn" onclick="openHelp()">📄 Instruktion för mätning av stigning</button>
+  </p>
+</div>
+
+<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" onclick="if(event.target===this)closeHelp()">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeHelp()" aria-label="Stäng">✕</button>
+    <h2 id="helpTitle">Mätning av propellerns stigning</h2>
+    <h3>Vad är stigning?</h3>
+    <p>Stigningen är den teoretiska sträcka (i tum) som propellern skulle förflytta sig framåt på ett varv om luften vore fast. Den anges normalt som diameter × stigning, t.ex. 11×10.</p>
+    <p>Standardpunkten för mätning är 75 % av radien, från navcentrum ut mot bladspetsen, eftersom stigningen ofta varierar längs bladet.</p>
+    <h3>Vad du behöver</h3>
+    <ul><li>Gradmätare (analog eller digital) eller telefon med lutningsapp</li><li>Linjal eller skjutmått</li><li>Platt underlag (bord)</li><li>Penna för att markera</li></ul>
+    <h3>Steg för steg</h3>
+    <ol>
+      <li><b>Mät diametern.</b> Lägg propellern platt och mät från spets till spets, t.ex. 11 tum.</li>
+      <li><b>Beräkna mätpunkten.</b> Radie = diameter ÷ 2, och 75 % av radien = radie × 0,75. Exempel: 11 tum ger radie 5,5 tum och mätpunkt 4,125 tum från navets centrum.</li>
+      <li><b>Markera punkten</b> längs bladet med penna, gärna på båda bladen.</li>
+      <li><b>Mät stigningsvinkeln.</b> Lägg propellern plant på bordet, placera gradmätaren vid markeringen längs kordan (framkant till bakkant) och mät vinkeln mellan bladets plana trycksida och bordet.</li>
+      <li><b>Räkna ut stigningen</b> med formeln Stigning (tum) = 2 × π × R × tan(vinkel), där R är radien vid mätpunkten. Eller fyll bara i fälten i kalkylatorn.</li>
+    </ol>
+    <h3>Tips för bättre noggrannhet</h3>
+    <ul>
+      <li>Mät båda bladen. Stora skillnader tyder på ett skevt blad.</li>
+      <li>Använd den plana trycksidan, inte den kupade baksidan.</li>
+      <li>Digital gradmätare eller telefonapp ger ofta bättre precision.</li>
+      <li>Mät gärna vid 70, 75 och 80 % för att se om stigningen är konstant eller progressiv.</li>
+    </ul>
+    <h3>Exempel</h3>
+    <p>Diameter 11 tum, mätpunkt 75 % (R = 4,125 tum) och stigningsvinkel 22° ger stigning ≈ 2 × 3,1416 × 4,125 × tan(22°) ≈ 10,5 tum, alltså ungefär en 11×10,5-propeller.</p>
+    <p>Har du redan en känd stigning kan du skriva den i fältet <b>Valfri stigning (tum)</b> för att räkna hastighet direkt.</p>
+    <button type="button" onclick="closeHelp()" style="margin-top:8px;">Tillbaka till kalkylatorn</button>
+  </div>
+</div>
+
+<script>
+function calculate() {
+  const D = parseFloat(document.getElementById('diameter').value);
+  const angle = parseFloat(document.getElementById('angle').value);
+  const stationPct = parseFloat(document.getElementById('station').value) / 100;
+  const rpm = parseFloat(document.getElementById('rpm').value);
+  const slip = parseFloat(document.getElementById('slip').value) / 100;
+
+  const custom = parseFloat(document.getElementById('custompitch').value);
+  const useCustom = custom > 0;
+
+  if (!rpm || (!useCustom && (!D || !angle))) return;
+
+  const R = (D / 2) * stationPct;
+  const tan = Math.tan(angle * Math.PI / 180);
+  const measured = 2 * Math.PI * R * tan;
+  const pitch = useCustom ? custom : measured;
+
+  // Speed: inches/min → km/h
+  // pitch (in) * rpm * 0.0254 m/in * 60 min/h / 1000 m/km
+  const factor = 0.001524; // 0.0254 * 60 / 1000
+  const theoKmh = pitch * rpm * factor;
+  const effKmh = theoKmh * (1 - slip);
+
+  document.getElementById('pitch').textContent = pitch.toFixed(1) + ' tum' + (useCustom ? ' (valfri)' : '');
+  document.getElementById('theo').textContent = theoKmh.toFixed(0) + ' km/h';
+  document.getElementById('eff').textContent = effKmh.toFixed(0) + ' km/h';
+  document.getElementById('note').textContent = useCustom
+    ? `Hastigheten är beräknad med valfri stigning ${custom} tum.` + (D && angle ? ` Uppmätt stigning: ${measured.toFixed(1)} tum.` : '')
+    : `Mätpunkt: ${(stationPct*100).toFixed(0)} % · Radie ${R.toFixed(2)} tum · tan(${angle}°) ≈ ${tan.toFixed(4)}`;
+
+  document.getElementById('results').classList.add('show');
+}
+
+function openHelp(){ document.getElementById('help').classList.add('open'); document.body.classList.add('modal-open'); }
+function closeHelp(){ document.getElementById('help').classList.remove('open'); document.body.classList.remove('modal-open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
+
+// Calculate on load with defaults
+calculate();
+document.querySelectorAll('input').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); }));
+</script>
+</body>
+</html>
